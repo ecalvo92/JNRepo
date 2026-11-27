@@ -1,6 +1,7 @@
 ﻿@{
     var nombre = Context.Session.GetString("Nombre") ?? string.Empty;
     var rol = Context.Session.GetString("Rol") ?? string.Empty;
+    var idRol = Context.Session.GetInt32("IdRol") ?? 0;
 
     var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
     var iniciales = partes.Length > 3 ? $"{partes[0][0]}{partes[2][0]}".ToUpper() : partes.Length > 1 ? $"{partes[0][0]}{partes[1][0]}".ToUpper() : nombre.Length > 0 ? nombre[..1].ToUpper() : string.Empty;
@@ -20,6 +21,10 @@
     <link rel="stylesheet" href="~/lib/apexcharts/apexcharts.css">
     <link rel="stylesheet" href="~/lib/flatpickr/flatpickr.min.css">
     <link rel="stylesheet" href="~/css/main.css" asp-append-version="true">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.css" asp-append-version="true">
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js" asp-append-version="true"></script>
 </head>
 
 <body>
@@ -36,31 +41,25 @@
 
         <!-- Navigation Menu -->
         <div class="flex-grow-1 overflow-y-auto">
-            <!-- Group: Menu -->
+        
             <div class="sidebar-menu-section">
-                <div class="sidebar-menu-title">Menu</div>
+ 
                 <ul class="sidebar-menu-list">
-                    <li class="sidebar-menu-item">
-                        <a asp-action="Index" asp-controller="Home" class="sidebar-menu-link" id="menu-overview" title="Overview">
-                            <i class="bi bi-grid-fill"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    </li>
+                    
+                    @if (idRol == 1) 
+                    {
+                        <li class="sidebar-menu-item">
+                            <a asp-action="Bandeja" asp-controller="Solicitud" class="sidebar-menu-link" id="menu-overview" title="Overview">
+                                <i class="bi bi-mailbox"></i>
+                                <span>Solicitudes</span>
+                            </a>
+                        </li>
+                    }
                 </ul>
+
+
             </div>
 
-            <!-- Group: Components -->
-            <div class="sidebar-menu-section">
-                <div class="sidebar-menu-title">Components</div>
-                <ul class="sidebar-menu-list">
-                    <li class="sidebar-menu-item">
-                        <a href="tables-basic.html" class="sidebar-menu-link" id="menu-basictables" title="Basic Tables">
-                            <i class="bi bi-table"></i>
-                            <span>Basic Tables</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
         </div>
     </div>
 
@@ -138,6 +137,10 @@
     <script src="~/lib/apexcharts/apexcharts.min.js"></script>
     <script src="~/lib/flatpickr/flatpickr.min.js"></script>
     <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" asp-append-version="true"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js" asp-append-version="true"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.js" asp-append-version="true"></script>
+
     @RenderSection("Scripts", required: false)
 </body>
 

@@ -3182,5 +3182,18 @@ span.flatpickr-weekday {
     color: var(--brand-lime) !important;
 }
 
+#tablaPrincipal,
+#tablaPrincipal > :not(caption) > * > * {
+    background-color: #fff !important;
+    box-shadow: none !important;
+    --bs-table-bg: #fff;
+    --bs-table-accent-bg: transparent;
+}
 
+.cursor-pointer {
+    cursor:pointer;
+}
 
+.cursor-not-allowed {
+    cursor:not-allowed;
+}

@@ -1,0 +1,62 @@
+﻿@model List<SolicitudResponse>
+
+<div class="page-title mb-3">
+    <div class="d-flex align-items-center justify-content-between">
+        <h3>Mis Solicitudes</h3>
+        <a asp-action="AgregarSolicitud" asp-controller="Solicitud" class="btn btn-dark">
+            <i class="bi bi-plus-lg"></i> Nueva Solicitud
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Mensaje))
+{
+    <div class="alert alert-info text-center" role="alert">
+        @ViewBag.Mensaje
+    </div>
+}
+
+<div class="row">
+
+    <div class="col-xl-12">
+        <div class="card">
+
+            <table class="table" id="tablaPrincipal">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Título</th>
+                        <th>Fecha Registro</th>
+                        <th>Fecha Finalización</th>
+                        <th>Responsable</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var solicitud in Model)
+                    {
+                        <tr>
+                            <td>@solicitud.IdSolicitud</td>
+                            <td>@solicitud.Titulo</td>
+                            <td>@solicitud.FechaRegistro.ToString("dd/MM/yyyy hh:mm tt")</td>
+                            <td>@(solicitud.FechaFinalizacion.Year == 1 ? "" : solicitud.FechaFinalizacion.ToString("dd/MM/yyyy hh:mm tt"))</td>
+                            <td>@solicitud.NombreAdmin</td>
+                            <td>@solicitud.NombreEstado</td>
+                            <td>
+                                <a class="@(solicitud.NombreEstado == "Abierto" ? "btn-cancelar cursor-pointer" : "cursor-not-allowed")"
+                                    data-id="@solicitud.IdSolicitud" data-titulo="@solicitud.Titulo">
+                                    <i class="bi bi-trash fs-4"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/consultarSolicitudes.js" asp-append-version="true"></script>
+}
