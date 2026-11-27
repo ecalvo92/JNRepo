@@ -22,13 +22,11 @@ namespace JN_API.Controllers
             var parameters = new DynamicParameters();
             parameters.Add("@IdUsuario", _password.ObtenerConsecutivoToken());
 
-            var response = context.Query<SolicitudResponse>("sp_ConsultarSolicitudesUsuario", parameters);
+            var response = context.Query<SolicitudResponseModel>("sp_ConsultarSolicitudesUsuario", parameters);
 
             if (!response.Any())
             {
-                var listaRespuesta = new List<SolicitudResponse>();
-                listaRespuesta.Add(new SolicitudResponse { Mensaje = "No se encontraron solicitudes para el usuario" });
-                return NotFound(listaRespuesta);
+                return NotFound();
             }
 
             return Ok(response);
@@ -50,6 +48,25 @@ namespace JN_API.Controllers
                 return UnprocessableEntity("No se canceló su solicitud correctamente");
 
             return Ok("Se canceló su solicitud correctamente");
+        }
+
+        [HttpPost]
+        [Route("RegistrarSolicitudUsuario")]
+        public IActionResult RegistrarSolicitudUsuario(SolicitudRequestModel model)
+        {
+            using var context = new SqlConnection(_configuration.GetValue<string>("Variables:ConnectionString"));
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@Titulo", model.Titulo);
+            parameters.Add("@Descripcion", model.Descripcion);
+            parameters.Add("@IdUsuarioRegular", _password.ObtenerConsecutivoToken());
+
+            var response = context.QuerySingle<int>("sp_RegistrarSolicitud", parameters);
+
+            if (response <= 0)
+                return UnprocessableEntity("No se registró su solicitud correctamente");
+
+            return Ok(response);
         }
     }
 }

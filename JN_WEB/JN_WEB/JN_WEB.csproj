@@ -10,4 +10,8 @@
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Storage\pdfs\" />
+  </ItemGroup>
+
 </Project>

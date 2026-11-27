@@ -1,6 +1,6 @@
 ﻿namespace JN_WEB.Models
 {
-    public class SolicitudResponse
+    public class SolicitudResponseModel
     {
         public string Mensaje { get; set; } = string.Empty;
         public int IdSolicitud { get; set; }

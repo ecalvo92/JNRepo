@@ -21,8 +21,16 @@ app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
+// Servir PDFs desde fuera de wwwroot para que no se sobreescriban al publicar
+var carpetaPdfs = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "Storage", "pdfs"));
+Directory.CreateDirectory(carpetaPdfs);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(carpetaPdfs),
+    RequestPath = "/pdfs"
+});
 
+app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Login}/{id?}")

@@ -3197,3 +3197,14 @@ span.flatpickr-weekday {
 .cursor-not-allowed {
     cursor:not-allowed;
 }
+
+.zona-imagen {
+    min-height: 300px;
+    cursor: pointer;
+}
+
+.previa-imagen {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 300px;
+}

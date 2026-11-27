@@ -26,7 +26,7 @@ namespace JN_WEB.Controllers
             var url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Home/Login";
 
             var response = client.PostAsJsonAsync(url, model).Result;
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponse>().Result;
+            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
 
             if (response.StatusCode == HttpStatusCode.OK)
             {
@@ -72,7 +72,7 @@ namespace JN_WEB.Controllers
             if (response.StatusCode == HttpStatusCode.OK)
                 return RedirectToAction("Login", "Home");
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponse>().Result;
+            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
             ViewBag.Mensaje = datos?.Mensaje;
 
             return View();
@@ -103,7 +103,7 @@ namespace JN_WEB.Controllers
             if (response.StatusCode == HttpStatusCode.OK)
                 return RedirectToAction("Login", "Home");
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponse>().Result;
+            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
             ViewBag.Mensaje = datos?.Mensaje;
 
             return View();
@@ -145,7 +145,7 @@ namespace JN_WEB.Controllers
             if (response.StatusCode == HttpStatusCode.OK)
                 return RedirectToAction("Login", "Home");
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponse>().Result;
+            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
             ViewBag.Mensaje = datos?.Mensaje;
 
             return View();

@@ -1,4 +1,4 @@
-﻿@model List<SolicitudResponse>
+﻿@model List<SolicitudResponseModel>
 
 <div class="page-title mb-3">
     <div class="d-flex align-items-center justify-content-between">
@@ -48,6 +48,11 @@
                                     data-id="@solicitud.IdSolicitud" data-titulo="@solicitud.Titulo">
                                     <i class="bi bi-trash fs-4"></i>
                                 </a>
+
+                                <a href="~/pdfs/@(solicitud.IdSolicitud).pdf" target="_blank">
+                                    <i class="bi bi-file-earmark-arrow-down fs-4"></i>
+                                </a>
+
                             </td>
                         </tr>
                     }

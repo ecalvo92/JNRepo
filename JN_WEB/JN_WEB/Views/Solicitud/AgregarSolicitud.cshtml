@@ -1,1 +1,80 @@
-﻿
+﻿@model SolicitudRequestModel
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Agregar Solicitud</h1>
+    </div>
+</div>
+
+@if (ViewBag.Mensaje != null)
+{
+    <div class="alert alert-info alert-dismissible show fade text-center mb-4">
+        @ViewBag.Mensaje
+    </div>
+}
+
+<form id="AgregarSolicitudForm" asp-action="AgregarSolicitud" asp-controller="Solicitud"
+      method="post" enctype="multipart/form-data" novalidate>
+
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-xl-8">
+            <div class="card h-100 w-100">
+
+                <div class="card-header">
+                    <h5 class="card-title">
+                        <i class="bi bi-person me-2"></i>Datos de la solicitud
+                    </h5>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-group">
+                        <label for="Titulo" class="form-label">Título</label>
+                        <input asp-for="Titulo" type="text" class="form-control">
+                        <span asp-validation-for="Titulo" class="text-danger small d-block mt-1"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-group">
+                        <label for="Descripcion" class="form-label">Descripción</label>
+                        <textarea asp-for="Descripcion" class="form-control" rows="5"></textarea>
+                        <span asp-validation-for="Descripcion" class="text-danger small d-block mt-1"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn-custom btn-custom-primary">
+                        <i class="bi bi-check2-circle"></i>
+                        <span>Guardar Datos</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card h-100 w-100">
+
+                <label for="inputPDF" id="textoPDF" class="zona-imagen d-flex align-items-center justify-content-center flex-grow-1 text-muted">
+                    Seleccione un PDF
+                </label>
+                <embed id="previstaPDF" type="application/pdf" class="previa-imagen d-none" />
+                <label for="inputPDF" id="cambiarPDF" class="btn btn-outline-secondary btn-sm mt-2 d-none">
+                    <i class="bi bi-arrow-repeat me-1"></i>Cambiar PDF
+                </label>
+
+                <input type="file" id="inputPDF" name="Imagen" accept="application/pdf" class="d-none" />
+                @Html.ValidationMessage("Imagen", null, new { @class = "text-danger small d-block mt-2 text-center" })
+
+            </div>
+        </div>
+
+    </div>
+
+</form>
+
+@section Scripts {
+    <script src="~/js/agregarSolicitud.js" asp-append-version="true"></script>
+}
