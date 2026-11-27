@@ -209,6 +209,26 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE [dbo].[sp_ConsultarSolicitudesUsuario]
+	@IdUsuario int
+AS
+BEGIN
+	
+    SELECT  IdSolicitud,
+            Titulo,
+            Descripcion,
+            FechaRegistro,
+            FechaFinalizacion,
+            U.NombreCompleto 'NombreAdmin',
+            SE.NombreEstado 'NombreEstado'
+      FROM  Solicitud S
+      INNER JOIN Usuario U ON S.IdUsuarioAdmin = U.IdUsuario
+      INNER JOIN SolicitudEstado SE ON S.IdEstado = SE.IdEstado
+      WHERE S.IdUsuarioRegular = @IdUsuario
+
+END
+GO
+
 CREATE PROCEDURE [dbo].[sp_IniciarSesion]
     @CorreoElectronico nvarchar(100)
 AS
@@ -255,11 +275,12 @@ BEGIN
     GROUP BY U.IdUsuario
     ORDER BY COUNT(S.IdSolicitud), NEWID()
 
-
     INSERT INTO Solicitud (Titulo,Descripcion,FechaRegistro,FechaFinalizacion,
         IdUsuarioRegular,IdUsuarioAdmin,IdEstado,Solucion)
      VALUES (@Titulo,@Descripcion,GETDATE(),NULL,
         @IdUsuarioRegular,@IdUsuarioAdmin,1,NULL)
+
+    SELECT SCOPE_IDENTITY() AS 'IdSolicitud'
     
 END
 GO
