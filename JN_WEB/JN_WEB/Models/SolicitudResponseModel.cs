@@ -2,7 +2,6 @@
 {
     public class SolicitudResponseModel
     {
-        public string Mensaje { get; set; } = string.Empty;
         public int IdSolicitud { get; set; }
         public string Titulo { get; set; } = string.Empty;
         public string Descripcion { get; set; } = string.Empty;

@@ -26,10 +26,10 @@ namespace JN_WEB.Controllers
             var url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Home/Login";
 
             var response = client.PostAsJsonAsync(url, model).Result;
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
 
             if (response.StatusCode == HttpStatusCode.OK)
             {
+                var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
                 HttpContext.Session.SetInt32("Autenticado", 1);
                 HttpContext.Session.SetInt32("ConsecutivoUsuario", datos!.IdUsuario);
                 HttpContext.Session.SetString("Nombre", datos!.NombreCompleto);
@@ -39,7 +39,7 @@ namespace JN_WEB.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            ViewBag.Mensaje = datos?.Mensaje;
+            ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
 
             return View();
         }
@@ -72,8 +72,7 @@ namespace JN_WEB.Controllers
             if (response.StatusCode == HttpStatusCode.OK)
                 return RedirectToAction("Login", "Home");
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
-            ViewBag.Mensaje = datos?.Mensaje;
+            ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
 
             return View();
         }
@@ -103,8 +102,7 @@ namespace JN_WEB.Controllers
             if (response.StatusCode == HttpStatusCode.OK)
                 return RedirectToAction("Login", "Home");
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
-            ViewBag.Mensaje = datos?.Mensaje;
+            ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
 
             return View();
         }
@@ -145,8 +143,7 @@ namespace JN_WEB.Controllers
             if (response.StatusCode == HttpStatusCode.OK)
                 return RedirectToAction("Login", "Home");
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
-            ViewBag.Mensaje = datos?.Mensaje;
+            ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
 
             return View();
         }

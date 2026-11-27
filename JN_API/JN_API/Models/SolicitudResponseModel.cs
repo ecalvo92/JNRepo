@@ -1,6 +1,6 @@
 ﻿namespace JN_API.Models
 {
-    public class SolicitudResponseModel : ResponseApi
+    public class SolicitudResponseModel
     {
         public int IdSolicitud { get; set; }
         public string Titulo { get; set; } = string.Empty;

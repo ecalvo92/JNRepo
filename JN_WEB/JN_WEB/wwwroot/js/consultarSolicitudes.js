@@ -31,6 +31,10 @@ $(document).on("click", ".btn-cancelar", function () {
                 "id": id
             },
             dataType: 'json',
+            error: function (xhr) {
+                if (xhr.status === 401)
+                    location.href = '/Home/Login';
+            },
             success: function (data) {
 
                 swal.fire({

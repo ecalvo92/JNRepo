@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using JN_API.Models;
 using JN_API.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -24,7 +25,7 @@ namespace JN_API.Controllers
 
             context.Execute("sp_RegistrarError", parameters);
 
-            return StatusCode(StatusCodes.Status500InternalServerError, "Se presentó un inconveniente técnico");
+            return StatusCode(StatusCodes.Status500InternalServerError, new ResponseApi { Mensaje = "Se presentó un inconveniente técnico" });
         }
     }
 }

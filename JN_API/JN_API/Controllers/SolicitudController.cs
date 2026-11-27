@@ -25,9 +25,7 @@ namespace JN_API.Controllers
             var response = context.Query<SolicitudResponseModel>("sp_ConsultarSolicitudesUsuario", parameters);
 
             if (!response.Any())
-            {
-                return NotFound();
-            }
+                return NotFound(new ResponseApi { Mensaje = "No hay solicitudes en este momento" });
 
             return Ok(response);
         }
@@ -45,9 +43,9 @@ namespace JN_API.Controllers
             var response = context.Execute("sp_CancelarSolicitud", parameters);
 
             if (response <= 0)
-                return UnprocessableEntity("No se canceló su solicitud correctamente");
+                return UnprocessableEntity(new ResponseApi { Mensaje = "No se canceló su solicitud correctamente" });
 
-            return Ok("Se canceló su solicitud correctamente");
+            return Ok(new ResponseApi { Mensaje = "Se canceló su solicitud correctamente" });
         }
 
         [HttpPost]
@@ -64,9 +62,9 @@ namespace JN_API.Controllers
             var response = context.QuerySingle<int>("sp_RegistrarSolicitud", parameters);
 
             if (response <= 0)
-                return UnprocessableEntity("No se registró su solicitud correctamente");
+                return UnprocessableEntity(new ResponseApi { Mensaje = "No se registró su solicitud correctamente" });
 
-            return Ok(response);
+            return Ok(new SolicitudResponseModel { IdSolicitud = response });
         }
     }
 }

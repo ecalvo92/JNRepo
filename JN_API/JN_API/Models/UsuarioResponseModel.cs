@@ -1,6 +1,6 @@
 ﻿namespace JN_API.Models
 {
-    public class UsuarioResponseModel : ResponseApi
+    public class UsuarioResponseModel
     {
         public int IdUsuario { get; set; }
         public string NombreCompleto { get; set; } = string.Empty;

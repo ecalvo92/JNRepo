@@ -1,7 +1,11 @@
+using JN_WEB.Services;
+using Microsoft.Extensions.Options;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddHttpClient();
+builder.Services.AddTransient<SesionExpiradaHandler>();
+builder.Services.AddHttpClient(Options.DefaultName).AddHttpMessageHandler<SesionExpiradaHandler>();
 builder.Services.AddSession();
 
 var app = builder.Build();

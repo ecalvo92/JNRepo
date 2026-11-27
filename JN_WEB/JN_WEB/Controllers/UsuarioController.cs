@@ -39,8 +39,7 @@ namespace JN_WEB.Controllers
 
             var response = client.PutAsJsonAsync(url, model).Result;
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
-            ViewBag.Mensaje = datos?.Mensaje;
+            ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
 
             return View(new PerfilUsuarioViewModel { DatosPersonales = ConsultarDatosPersonales().Datos ?? new() });
         }
@@ -63,8 +62,7 @@ namespace JN_WEB.Controllers
 
             var response = client.PutAsJsonAsync(url, model).Result;
 
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
-            ViewBag.Mensaje = datos?.Mensaje;
+            ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
 
             if (response.StatusCode == HttpStatusCode.OK)
                 HttpContext.Session.SetString("Nombre", model.NombreCompleto);
@@ -85,10 +83,11 @@ namespace JN_WEB.Controllers
             var url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Usuario/ConsultarUsuario";
 
             var response = _httpClient.PostAsJsonAsync(url, model).Result;
-            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
 
             if (response.StatusCode != HttpStatusCode.OK)
-                return (null, datos?.Mensaje);
+                return (null, response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje);
+
+            var datos = response.Content.ReadFromJsonAsync<UsuarioResponseModel>().Result;
 
             return (new DatosPersonalesRequestModel
             {

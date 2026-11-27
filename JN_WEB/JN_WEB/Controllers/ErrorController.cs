@@ -9,6 +9,16 @@ namespace JN_WEB.Controllers
         {
             var ex = HttpContext.Features.Get<IExceptionHandlerFeature>();
 
+            if (ex?.Error.GetBaseException() is UnauthorizedAccessException)
+            {
+                HttpContext.Session.Clear();
+
+                if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+                    return Unauthorized();
+
+                return RedirectToAction("Login", "Home");
+            }
+
             return View("Error");
         }
     }

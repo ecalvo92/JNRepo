@@ -25,9 +25,9 @@ namespace JN_API.Controllers
             var response = context.Execute("sp_ActualizarContrasenna", parameters);
 
             if (response <= 0)
-                return UnprocessableEntity(new UsuarioResponseModel { Mensaje = "No se actualizó la información correctamente" });
+                return UnprocessableEntity(new ResponseApi { Mensaje = "No se actualizó la información correctamente" });
 
-            return Ok(new UsuarioResponseModel { Mensaje = "Se actualizó la información correctamente" });
+            return Ok(new ResponseApi { Mensaje = "Se actualizó la información correctamente" });
         }
 
         [HttpPost]
@@ -42,7 +42,7 @@ namespace JN_API.Controllers
             var response = context.QueryFirstOrDefault<UsuarioResponseModel>("sp_ConsultarIdUsuario", parameters);
 
             if (response == null)
-                return NotFound(new UsuarioResponseModel { Mensaje = "No se validó la información correctamente" });
+                return NotFound(new ResponseApi { Mensaje = "No se validó la información correctamente" });
 
             response.Contrasenna = string.Empty;
             return Ok(response);
@@ -63,9 +63,9 @@ namespace JN_API.Controllers
             var response = context.Execute("sp_ActualizarDatosPersonales", parameters);
 
             if (response <= 0)
-                return UnprocessableEntity(new UsuarioResponseModel { Mensaje = "No se actualizó la información correctamente" });
+                return UnprocessableEntity(new ResponseApi { Mensaje = "No se actualizó la información correctamente" });
 
-            return Ok(new UsuarioResponseModel { Mensaje = "Se actualizó la información correctamente" });
+            return Ok(new ResponseApi { Mensaje = "Se actualizó la información correctamente" });
         }
         
     }

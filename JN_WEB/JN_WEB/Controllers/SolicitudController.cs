@@ -17,9 +17,9 @@ namespace JN_WEB.Controllers
 
             var response = client.GetAsync(url).Result;
 
-            if (response.StatusCode == HttpStatusCode.NotFound)
+            if (response.StatusCode != HttpStatusCode.OK)
             {
-                ViewBag.Mensaje = "No hay solicitudes en este momento.";
+                ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
                 return View(new List<SolicitudResponseModel>());
             }
 
@@ -35,9 +35,9 @@ namespace JN_WEB.Controllers
             var url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Solicitud/CancelarSolicitudUsuario?id=" + id;
 
             var response = client.DeleteAsync(url).Result;
-            var datos = response.Content.ReadAsStringAsync().Result;
+            var datos = response.Content.ReadFromJsonAsync<ResponseApi>().Result;
 
-            return Json(datos);
+            return Json(datos?.Mensaje);
         }
 
         [HttpGet]
@@ -60,15 +60,14 @@ namespace JN_WEB.Controllers
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                ViewBag.Mensaje = response.Content.ReadAsStringAsync().Result;
+                ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
                 return View(model);
             }
 
-            var idSolicitud = response.Content.ReadFromJsonAsync<int>().Result;
+            var idSolicitud = response.Content.ReadFromJsonAsync<SolicitudResponseModel>().Result!.IdSolicitud;
             var carpeta = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "..", "Storage", "pdfs"));
             GuardarPDF(Imagen, idSolicitud, carpeta);
 
-            ViewBag.Mensaje = "La solicitud se registró correctamente";
             return RedirectToAction("Bandeja", "Solicitud");
         }
 
