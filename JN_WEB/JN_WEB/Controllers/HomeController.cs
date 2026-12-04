@@ -1,6 +1,7 @@
 using JN_WEB.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Net.Http.Headers;
 
 namespace JN_WEB.Controllers
 {
@@ -160,7 +161,25 @@ namespace JN_WEB.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            using var client = _httpClient;
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", HttpContext.Session.GetString("Token"));
+            var url = string.Empty;
+            
+            if(HttpContext.Session.GetInt32("IdRol") == 1)
+                url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Solicitud/ConsultarSolicitudesUsuario";
+            else
+                url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Solicitud/ConsultarSolicitudesAdmin";
+
+            var response = client.GetAsync(url).Result;
+
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                ViewBag.Mensaje = response.Content.ReadFromJsonAsync<ResponseApi>().Result?.Mensaje;
+                return View(new List<SolicitudResponseModel>());
+            }
+
+            var datos = response.Content.ReadFromJsonAsync<List<SolicitudResponseModel>>().Result;
+            return View(datos);
         }
     }
 }

@@ -1,3 +1,4 @@
+using JN_API.Hubs;
 using JN_API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -8,6 +9,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddSignalR();
+
+builder.Services.AddCors(options =>
+{
+    var origins = builder.Configuration["Cors:Origins"]!
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    options.AddPolicy("ChatPolicy", policy =>
+        policy.WithOrigins(origins)
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials());
+});
 
 // Inversion de Dependencias
 builder.Services.AddHttpContextAccessor();
@@ -41,8 +55,14 @@ app.UseExceptionHandler("/api/Error/CapturarError");
 
 app.UseHttpsRedirection();
 
+app.UseCors("ChatPolicy");
+
+app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHub<ChatHub>("/chatHub");
 
 app.Run();

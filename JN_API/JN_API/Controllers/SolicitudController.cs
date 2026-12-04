@@ -30,6 +30,23 @@ namespace JN_API.Controllers
             return Ok(response);
         }
 
+        [HttpGet]
+        [Route("ConsultarSolicitudesAdmin")]
+        public IActionResult ConsultarSolicitudesAdmin()
+        {
+            using var context = new SqlConnection(_configuration.GetValue<string>("Variables:ConnectionString"));
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdUsuario", _password.ObtenerConsecutivoToken());
+
+            var response = context.Query<SolicitudResponseModel>("sp_ConsultarSolicitudesAdmin", parameters);
+
+            if (!response.Any())
+                return NotFound(new ResponseApi { Mensaje = "No hay solicitudes en este momento" });
+
+            return Ok(response);
+        }
+
         [HttpDelete]
         [Route("CancelarSolicitudUsuario")]
         public IActionResult CancelarSolicitudUsuario(int id)
