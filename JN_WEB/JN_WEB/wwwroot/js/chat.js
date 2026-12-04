@@ -78,7 +78,7 @@ async function abrirSala(consecutivoSolicitud, nombreInterlocutor) {
 // ─── Historial vía REST ───────────────────────────────────────────────────────
 
 async function cargarHistorial(consecutivoSolicitud) {
-    const res = await fetch(`/Contacto/ConsultarMensajes?consecutivoSolicitud=${consecutivoSolicitud}`);
+    const res = await fetch(`/Contacto/ConsultarMensajes?idSolicitud=${consecutivoSolicitud}`);
 
     if (!res.ok) return;
 
@@ -144,11 +144,11 @@ async function enviarMensaje() {
 // ─── Renderizado de mensajes ──────────────────────────────────────────────────
 
 function agregarMensaje(msg, animar = true) {
-    const propio = msg.consecutivoUsuario === consecutivoActual;
+    const propio = Number(msg.idUsuario ?? msg.IdUsuario) === Number(consecutivoActual);
     const area = document.getElementById('areaMensajes');
 
     const wrapper = document.createElement('div');
-    wrapper.className = `d-flex mb-2 ${propio ? 'justify-content-end' : 'justify-content-start'}`;
+    wrapper.className = `d-flex mb-2 ${propio ? 'justify-content-start' : 'justify-content-end'}`;
 
     const hora = new Date(msg.fechaHora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 

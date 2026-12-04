@@ -20,6 +20,19 @@ CREATE TABLE [dbo].[Error](
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
 
+CREATE TABLE [dbo].[Mensaje](
+	[IdMensaje] [int] IDENTITY(1,1) NOT NULL,
+	[Mensaje] [nvarchar](max) NOT NULL,
+	[FechaHora] [datetime] NOT NULL,
+	[IdUsuario] [int] NOT NULL,
+	[IdSolicitud] [int] NOT NULL,
+ CONSTRAINT [PK_Mensaje] PRIMARY KEY CLUSTERED 
+(
+	[IdMensaje] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
 CREATE TABLE [dbo].[Rol](
 	[IdRol] [smallint] IDENTITY(1,1) NOT NULL,
 	[NombreRol] [nvarchar](100) NOT NULL,
@@ -72,6 +85,25 @@ CREATE TABLE [dbo].[Usuario](
 ) ON [PRIMARY]
 GO
 
+SET IDENTITY_INSERT [dbo].[Mensaje] ON 
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (2, N'Hola', CAST(N'2026-12-03T20:20:16.560' AS DateTime), 2, 1)
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (3, N'Estoy atendiendo su solicitud, esperese', CAST(N'2026-12-03T20:21:06.440' AS DateTime), 3, 1)
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (4, N'🤩', CAST(N'2026-12-03T20:21:26.900' AS DateTime), 2, 1)
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (5, N'no sea intenso', CAST(N'2026-12-03T20:21:41.177' AS DateTime), 3, 1)
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (6, N'🙃', CAST(N'2026-12-03T20:21:47.153' AS DateTime), 3, 1)
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (7, N'Hola', CAST(N'2026-12-03T20:40:17.737' AS DateTime), 2, 1)
+GO
+INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (8, N'sdasd', CAST(N'2026-12-03T20:40:21.440' AS DateTime), 2, 1)
+GO
+SET IDENTITY_INSERT [dbo].[Mensaje] OFF
+GO
+
 SET IDENTITY_INSERT [dbo].[Rol] ON 
 GO
 INSERT [dbo].[Rol] ([IdRol], [NombreRol]) VALUES (1, N'Cliente')
@@ -79,6 +111,13 @@ GO
 INSERT [dbo].[Rol] ([IdRol], [NombreRol]) VALUES (2, N'Soporte')
 GO
 SET IDENTITY_INSERT [dbo].[Rol] OFF
+GO
+
+SET IDENTITY_INSERT [dbo].[Solicitud] ON 
+GO
+INSERT [dbo].[Solicitud] ([IdSolicitud], [Titulo], [Descripcion], [FechaRegistro], [FechaFinalizacion], [IdUsuarioRegular], [IdUsuarioAdmin], [IdEstado], [Solucion]) VALUES (1, N'Se dañó el mouse', N'Dejó de funcionar de un momento a otro, creo que se dañó', CAST(N'2026-12-03T18:30:18.750' AS DateTime), NULL, 2, 3, 1, NULL)
+GO
+SET IDENTITY_INSERT [dbo].[Solicitud] OFF
 GO
 
 SET IDENTITY_INSERT [dbo].[SolicitudEstado] ON 
@@ -117,6 +156,18 @@ ALTER TABLE [dbo].[Usuario] ADD  CONSTRAINT [UK_Usuario_Identificacion] UNIQUE N
 (
 	[Identificacion] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Mensaje]  WITH CHECK ADD  CONSTRAINT [FK_Mensaje_Solicitud] FOREIGN KEY([IdSolicitud])
+REFERENCES [dbo].[Solicitud] ([IdSolicitud])
+GO
+ALTER TABLE [dbo].[Mensaje] CHECK CONSTRAINT [FK_Mensaje_Solicitud]
+GO
+
+ALTER TABLE [dbo].[Mensaje]  WITH CHECK ADD  CONSTRAINT [FK_Mensaje_Usuario] FOREIGN KEY([IdUsuario])
+REFERENCES [dbo].[Usuario] ([IdUsuario])
+GO
+ALTER TABLE [dbo].[Mensaje] CHECK CONSTRAINT [FK_Mensaje_Usuario]
 GO
 
 ALTER TABLE [dbo].[Solicitud]  WITH CHECK ADD  CONSTRAINT [FK_Solicitud_SolicitudEstado] FOREIGN KEY([IdEstado])
@@ -209,6 +260,80 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE [dbo].[sp_ConsultarMensajes]
+	@IdSolicitud int
+AS
+BEGIN
+	
+    SELECT  IdMensaje,
+            Mensaje,
+            FechaHora,
+            M.IdUsuario,
+            U.NombreCompleto 'NombreUsuario'
+      FROM  Mensaje M
+      INNER JOIN Usuario U ON M.IdUsuario = U.IdUsuario
+      WHERE IdSolicitud = @IdSolicitud
+      ORDER BY FechaHora
+
+END
+GO
+
+CREATE PROCEDURE [dbo].[sp_ConsultarSolicitudesAbiertas]
+	@IdUsuario int,
+    @IdRol int
+AS
+BEGIN
+	
+    IF(@IdRol = 1)
+    BEGIN
+
+        SELECT  IdSolicitud,
+                Titulo,
+                U.NombreCompleto 'NombreInterlocutor'
+        FROM    Solicitud S
+        INNER   JOIN Usuario U ON S.IdUsuarioAdmin = U.IdUsuario
+        WHERE   S.IdUsuarioRegular = @IdUsuario
+            AND S.IdEstado = 1
+
+    END
+    ELSE
+    BEGIN
+
+      SELECT    IdSolicitud,
+                Titulo,
+                U.NombreCompleto 'NombreInterlocutor'
+        FROM    Solicitud S
+        INNER   JOIN Usuario U ON S.IdUsuarioRegular = U.IdUsuario
+        WHERE   S.IdUsuarioAdmin = @IdUsuario
+            AND S.IdEstado = 1
+
+    END
+
+
+
+END
+GO
+
+CREATE PROCEDURE [dbo].[sp_ConsultarSolicitudesAdmin]
+	@IdUsuario int
+AS
+BEGIN
+	
+    SELECT  IdSolicitud,
+            Titulo,
+            Descripcion,
+            FechaRegistro,
+            FechaFinalizacion,
+            U.NombreCompleto 'NombreUsuario',
+            SE.NombreEstado 'NombreEstado'
+      FROM  Solicitud S
+      INNER JOIN Usuario U ON S.IdUsuarioRegular = U.IdUsuario
+      INNER JOIN SolicitudEstado SE ON S.IdEstado = SE.IdEstado
+      WHERE S.IdUsuarioAdmin = @IdUsuario
+
+END
+GO
+
 CREATE PROCEDURE [dbo].[sp_ConsultarSolicitudesUsuario]
 	@IdUsuario int
 AS
@@ -245,6 +370,22 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE [dbo].[sp_ObtenerInterlocutorSolicitud]
+    @IdSolicitud int,
+    @IdUsuario int
+AS
+BEGIN
+
+    SELECT CASE WHEN IdUsuarioRegular = @IdUsuario
+            THEN IdUsuarioAdmin
+            ELSE IdUsuarioRegular 
+           END
+    FROM    Solicitud
+    WHERE   IdSolicitud = @IdSolicitud
+
+END
+GO
+
 CREATE PROCEDURE [dbo].[sp_RegistrarError]
 	@IdUsuario int,
     @Error nvarchar(max),
@@ -254,6 +395,21 @@ BEGIN
 
     INSERT INTO dbo.Error (IdUsuario,Error,FechaHora,Origen)
     VALUES (@IdUsuario, @Error, GETDATE(), @Origen)
+
+END
+GO
+
+CREATE PROCEDURE [dbo].[sp_RegistrarMensaje]
+	@Mensaje nvarchar(max),
+    @IdUsuario int,
+    @IdSolicitud int
+AS
+BEGIN
+
+    INSERT INTO dbo.Mensaje(Mensaje,FechaHora,IdUsuario,IdSolicitud)
+    VALUES (@Mensaje,GETDATE(),@IdUsuario, @IdSolicitud)
+        
+    SELECT SCOPE_IDENTITY() AS 'IdMensaje'
 
 END
 GO
@@ -275,10 +431,12 @@ BEGIN
     GROUP BY U.IdUsuario
     ORDER BY COUNT(S.IdSolicitud), NEWID()
 
+
     INSERT INTO Solicitud (Titulo,Descripcion,FechaRegistro,FechaFinalizacion,
         IdUsuarioRegular,IdUsuarioAdmin,IdEstado,Solucion)
      VALUES (@Titulo,@Descripcion,GETDATE(),NULL,
         @IdUsuarioRegular,@IdUsuarioAdmin,1,NULL)
+
 
     SELECT SCOPE_IDENTITY() AS 'IdSolicitud'
     
@@ -306,5 +464,20 @@ BEGIN
         VALUES(@Identificacion,@NombreCompleto,@CorreoElectronico,@Contrasenna,@EstadoActivo,@RolUsuario)
 
     END
+END
+GO
+
+CREATE PROCEDURE [dbo].[sp_ValidarAccesoSolicitud]
+	@IdSolicitud int,
+    @IdUsuario int
+AS
+BEGIN
+	
+    SELECT    COUNT(1)
+      FROM    Solicitud S
+      WHERE   S.IdSolicitud = @IdSolicitud
+          AND  (S.IdUsuarioAdmin = @IdUsuario
+            OR S.IdUsuarioRegular = @IdUsuario)
+
 END
 GO

@@ -31,5 +31,25 @@ namespace JN_WEB.Controllers
 
             return View(datos);
         }
+
+        [HttpGet]
+        public IActionResult ConsultarMensajes(int idSolicitud)
+        {
+            using var client = _httpClient;
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", HttpContext.Session.GetString("Token"));
+
+            var url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Contacto/ConsultarMensajes?idSolicitud=" + idSolicitud;
+
+            var response = client.GetAsync(url).Result;
+
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+                return Unauthorized();
+
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+                return Forbid();
+
+            var json  = response.Content.ReadAsStringAsync().Result;
+            return Content(json, "application/json");
+        }
     }
 }

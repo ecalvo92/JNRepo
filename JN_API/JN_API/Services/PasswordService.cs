@@ -113,5 +113,11 @@ namespace JN_API.Services
             var valor = _httpContext.HttpContext?.User.FindFirstValue("IdRol");
             return int.TryParse(valor, out var id) ? id : 0;
         }
+
+        public string ObtenerNombreToken()
+        {
+            var valor = _httpContext.HttpContext?.User.FindFirstValue("NombreCompleto");
+            return valor ?? string.Empty;
+        }
     }
 }
