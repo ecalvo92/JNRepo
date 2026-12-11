@@ -2,6 +2,7 @@
     var nombre = Context.Session.GetString("Nombre") ?? string.Empty;
     var rol = Context.Session.GetString("Rol") ?? string.Empty;
     var idRol = Context.Session.GetInt32("IdRol") ?? 0;
+    var layoutToken = Context.Session.GetString("Token") ?? string.Empty;
 
     var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
     var iniciales = partes.Length > 3 ? $"{partes[0][0]}{partes[2][0]}".ToUpper() : partes.Length > 1 ? $"{partes[0][0]}{partes[1][0]}".ToUpper() : nombre.Length > 0 ? nombre[..1].ToUpper() : string.Empty;
@@ -46,7 +47,7 @@
  
                 <ul class="sidebar-menu-list">
                     
-                    @if (idRol == 1) 
+                    @if (idRol == 1)
                     {
                         <li class="sidebar-menu-item">
                             <a asp-action="Bandeja" asp-controller="Solicitud" class="sidebar-menu-link" id="menu-overview" title="Overview">
@@ -60,6 +61,7 @@
                         <a asp-action="Chat" asp-controller="Contacto" class="sidebar-menu-link" id="menu-overview" title="Overview">
                             <i class="bi bi-chat"></i>
                             <span>Contactos</span>
+                            <span id="badgeContacto" class="badge bg-danger ms-auto" style="display:none;"></span>
                         </a>
                     </li>
 
@@ -92,7 +94,6 @@
 
             <!-- Mid navbar: search pill -->
             <div class="navbar-search-wrapper">
-               
             </div>
 
             <!-- Right actions -->
@@ -103,9 +104,9 @@
                             aria-expanded="false" id="profile-dropdown">
                         <span class="navbar-profile-img table-user-avatar rounded-circle text-white fw-bold d-flex align-items-center justify-content-center">@iniciales</span>
                         <div class="navbar-profile-name d-none d-md-inline-block text-start lh-sm">
-                                                    <span class="d-block">@nombre</span>
-                                                    <small class="d-block text-muted">@rol</small>
-                                                </div>
+                            <span class="d-block">@nombre</span>
+                            <small class="d-block text-muted">@rol</small>
+                        </div>
                         <i class="bi bi-chevron-down navbar-profile-caret"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
@@ -145,6 +146,17 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" asp-append-version="true"></script>
     <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js" asp-append-version="true"></script>
     <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.js" asp-append-version="true"></script>
+
+    @inject IConfiguration _config
+    @if (!string.IsNullOrEmpty(layoutToken))
+    {
+        <meta id="notificacionesMeta"
+              data-token="@layoutToken"
+              data-url-hub="@_config["Variables:UrlHub"]" />
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+        <script src="~/js/layout-notifications.js" asp-append-version="true"></script>
+    }
 
     @RenderSection("Scripts", required: false)
 </body>
