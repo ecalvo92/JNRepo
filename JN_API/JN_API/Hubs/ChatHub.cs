@@ -1,5 +1,6 @@
 ﻿using Dapper;
 using JN_API.Models;
+using JN_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Data.SqlClient;
@@ -8,7 +9,7 @@ using System.Security.Claims;
 namespace JN_API.Hubs
 {
     [Authorize]
-    public class ChatHub(IConfiguration _configuration): Hub
+    public class ChatHub(IConfiguration _configuration, IPasswordService _password): Hub
     {
         public override async Task OnConnectedAsync()
         {
@@ -30,15 +31,18 @@ namespace JN_API.Hubs
             if (!TieneAcceso(idSolicitud))
                 throw new HubException("Acceso denegado a esta sala.");
 
-            //if (await _moderation.EsMensajeInapropiadoAsync(mensaje) is bool resultado)
-            //{
-            //    if (resultado)
-            //        throw new HubException("El mensaje fue bloqueado por contener contenido inapropiado.");
-            //}
-            //else
-            //{
-            //    throw new HubException("El servicio de mensajería está temporalmente fuera de servicio. Intente nuevamente más tarde.");
-            //}
+            if (await _password.EsMensajeInapropiadoAsync(mensaje) is bool resultado)
+            {
+                if (resultado)
+                    throw new HubException("El mensaje fue bloqueado por contener contenido inapropiado.");
+            }
+            else
+            {
+                throw new HubException("El servicio de mensajería está temporalmente fuera de servicio. Intente nuevamente más tarde.");
+            }
+
+            if (await _password.EsConversacionDeportivaAsync(mensaje) == true)
+                throw new HubException("No se permiten conversaciones sobre deportes.");
 
             using var context = new SqlConnection(_configuration.GetValue<string>("Variables:ConnectionString"));
 

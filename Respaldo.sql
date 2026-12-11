@@ -85,25 +85,6 @@ CREATE TABLE [dbo].[Usuario](
 ) ON [PRIMARY]
 GO
 
-SET IDENTITY_INSERT [dbo].[Mensaje] ON 
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (2, N'Hola', CAST(N'2026-12-03T20:20:16.560' AS DateTime), 2, 1)
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (3, N'Estoy atendiendo su solicitud, esperese', CAST(N'2026-12-03T20:21:06.440' AS DateTime), 3, 1)
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (4, N'🤩', CAST(N'2026-12-03T20:21:26.900' AS DateTime), 2, 1)
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (5, N'no sea intenso', CAST(N'2026-12-03T20:21:41.177' AS DateTime), 3, 1)
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (6, N'🙃', CAST(N'2026-12-03T20:21:47.153' AS DateTime), 3, 1)
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (7, N'Hola', CAST(N'2026-12-03T20:40:17.737' AS DateTime), 2, 1)
-GO
-INSERT [dbo].[Mensaje] ([IdMensaje], [Mensaje], [FechaHora], [IdUsuario], [IdSolicitud]) VALUES (8, N'sdasd', CAST(N'2026-12-03T20:40:21.440' AS DateTime), 2, 1)
-GO
-SET IDENTITY_INSERT [dbo].[Mensaje] OFF
-GO
-
 SET IDENTITY_INSERT [dbo].[Rol] ON 
 GO
 INSERT [dbo].[Rol] ([IdRol], [NombreRol]) VALUES (1, N'Cliente')
@@ -115,7 +96,11 @@ GO
 
 SET IDENTITY_INSERT [dbo].[Solicitud] ON 
 GO
-INSERT [dbo].[Solicitud] ([IdSolicitud], [Titulo], [Descripcion], [FechaRegistro], [FechaFinalizacion], [IdUsuarioRegular], [IdUsuarioAdmin], [IdEstado], [Solucion]) VALUES (1, N'Se dañó el mouse', N'Dejó de funcionar de un momento a otro, creo que se dañó', CAST(N'2026-12-03T18:30:18.750' AS DateTime), NULL, 2, 3, 1, NULL)
+INSERT [dbo].[Solicitud] ([IdSolicitud], [Titulo], [Descripcion], [FechaRegistro], [FechaFinalizacion], [IdUsuarioRegular], [IdUsuarioAdmin], [IdEstado], [Solucion]) VALUES (1, N'Se dañó el mouse', N'Dejó de funcionar de un momento a otro, creo que se dañó', CAST(N'2026-12-03T18:30:18.750' AS DateTime), CAST(N'2026-12-10T18:26:29.793' AS DateTime), 2, 3, 3, N'Solicitud cancelada por el usuario')
+GO
+INSERT [dbo].[Solicitud] ([IdSolicitud], [Titulo], [Descripcion], [FechaRegistro], [FechaFinalizacion], [IdUsuarioRegular], [IdUsuarioAdmin], [IdEstado], [Solucion]) VALUES (2, N'Se dañó el cargador de la PC', N'El cargador explotó y ya no quiere funcionar', CAST(N'2026-12-10T18:28:08.320' AS DateTime), CAST(N'2026-12-10T19:02:16.863' AS DateTime), 2, 4, 2, N'se arregló esto')
+GO
+INSERT [dbo].[Solicitud] ([IdSolicitud], [Titulo], [Descripcion], [FechaRegistro], [FechaFinalizacion], [IdUsuarioRegular], [IdUsuarioAdmin], [IdEstado], [Solucion]) VALUES (3, N'Se dañó el cargador de la PC', N'asdasdsadas', CAST(N'2026-12-10T19:11:47.943' AS DateTime), NULL, 2, 5, 1, NULL)
 GO
 SET IDENTITY_INSERT [dbo].[Solicitud] OFF
 GO
@@ -309,8 +294,6 @@ BEGIN
 
     END
 
-
-
 END
 GO
 
@@ -464,6 +447,24 @@ BEGIN
         VALUES(@Identificacion,@NombreCompleto,@CorreoElectronico,@Contrasenna,@EstadoActivo,@RolUsuario)
 
     END
+END
+GO
+
+CREATE PROCEDURE [dbo].[sp_ResolverSolicitud]
+	@IdSolicitud      int,
+    @IdUsuarioAdmin   int,
+    @Solucion         nvarchar(max)
+AS
+BEGIN
+
+   UPDATE Solicitud
+   SET IdEstado = 2,
+       FechaFinalizacion = GETDATE(),
+       Solucion = @Solucion
+   WHERE IdSolicitud = @IdSolicitud
+     AND IdUsuarioAdmin = @IdUsuarioAdmin
+     AND IdEstado = 1
+    
 END
 GO
 
