@@ -65,6 +65,25 @@ namespace JN_API.Controllers
             return Ok(new ResponseApi { Mensaje = "Se canceló su solicitud correctamente" });
         }
 
+        [HttpPut]
+        [Route("ResolverSolicitudAdmin")]
+        public IActionResult ResolverSolicitudAdmin(ResolverSolicitudModel model)
+        {
+            using var context = new SqlConnection(_configuration.GetValue<string>("Variables:ConnectionString"));
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdSolicitud", model.IdSolicitud);
+            parameters.Add("@IdUsuarioAdmin", _password.ObtenerConsecutivoToken());
+            parameters.Add("@Solucion", model.Solucion);
+
+            var response = context.Execute("sp_ResolverSolicitud", parameters);
+
+            if (response <= 0)
+                return UnprocessableEntity(new ResponseApi { Mensaje = "No se resolvió la solicitud correctamente" });
+
+            return Ok(new ResponseApi { Mensaje = "Se resolvió la solicitud correctamente" });
+        }
+
         [HttpPost]
         [Route("RegistrarSolicitudUsuario")]
         public IActionResult RegistrarSolicitudUsuario(SolicitudRequestModel model)

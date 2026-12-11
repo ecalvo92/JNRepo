@@ -40,6 +40,25 @@ namespace JN_WEB.Controllers
             return Json(datos?.Mensaje);
         }
 
+        [HttpPost]
+        public IActionResult ResolverSolicitud(int id, string solucion)
+        {
+            var model = new ResolverSolicitudModel
+            {
+                IdSolicitud = id,
+                Solucion = solucion
+            };
+
+            using var client = _httpClient;
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", HttpContext.Session.GetString("Token"));
+            var url = _configuration.GetValue<string>("Variables:ApiBaseUrl") + "Solicitud/ResolverSolicitudAdmin";
+
+            var response = client.PutAsJsonAsync(url, model).Result;
+            var datos = response.Content.ReadFromJsonAsync<ResponseApi>().Result;
+
+            return Json(datos?.Mensaje);
+        }
+
         [HttpGet]
         public IActionResult AgregarSolicitud()
         {
